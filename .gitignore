@@ -210,3 +210,6 @@ prd/01-需求文档/05-美术设计/诺诺/动作源文件/
 
 # 会话临时调试产物（截图/构建日志/中间缓冲）——会话结束前清理
 .ai/tmp/
+
+# 子 agent：worker-nnd 为白机本地变体（黑机无公司算力 provider，不入库；链上定义正常入库）
+.zcode/agents/worker-nnd.md
