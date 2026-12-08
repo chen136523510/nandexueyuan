@@ -1,7 +1,7 @@
 # AI 交接单
 
-> 最后更新：2026-11-04 11:05（白机·男德通文档审计收编+需求池收尾——7 份模块文档对照 v4.1.1 审计收编（方案 A）：技术文档升 v2.0 唯一现状权威/产品全览转历史快照归档/PRD v2.1/模块 changelog 新建；R-049 部署状态勘误；**院长裁决：R-044 移入已完成表 + 主仓暂不开发新内容**（R-056/R-054 等待开发项维持待排期，等待院长后续指令））
-> 所在设备：白机（周三 10:34 接手：pull 11 提交（10-24 国男志 R15~R19 同步）→ 项目现状+男德通状态梳理 → 文档审计收编 → 需求池收尾）
+> 最后更新：2026-12-02 20:04（黑机·主仓巡检轮——**全项实测**：构建 ✅2.15s / e2e **13/13 全绿** / 本地 API+登录 ✅ / 线上首页+API ✅；**修复本地 dev.db 损坏**（malformed→登录 500，已用 9-10 备份恢复：完整性 ok/21 用户/538,915 消息）；**裸 `npm install` 必失败根因**=vue-router5 的 peer 要求 vite7/8 vs 项目 vite6（deploy.sh 靠 `--legacy-peer-deps`）；优化清单见下方本轮摘要，**待院长裁决执行范围**）
+> 所在设备：黑机（12-02 20:00 巡检轮；上一轮白机 11-04 文档收编）
 > 稳定版本：**v4.1.1 线上**（commit `2f066a1`；自习室入口下线——诺诺转 Unity 单机开发，文字版灰度先撤，代码保留可恢复）。本地最新=步态 clip v1（R-058 线；nono-poc 属本地 PoC 不涉主站部署）
 > 数据规模：prod.db —— message_chunks 5,372 块 / group_messages 538,915 条 / users 21（1 super_admin + 1 admin + 19 member）+ nono 两表 + feedbacks 表（BUG-080 补建）
 
@@ -111,7 +111,16 @@
 
 ---
 
-## 本窗口产出摘要（白机 2026-11-04 10:34 ~ 10:51·男德通文档审计收编）
+## 本窗口产出摘要（黑机 2026-12-02 20:00 ~ 20:04·主仓巡检，未改业务代码）
+
+- **实测健康度**：前端构建 ✅ 2.15s（主包 340KB/gzip 127KB）；**e2e 13/13 全绿**（11.6s）；本地 API+登录 ✅；线上首页/API/静态资源 ✅（v4.1.1）
+- **修复本地环境**：① `server/prisma/dev.db` 损坏（`database disk image is malformed`→登录 500）已用 `dev.db.bak-20260910-191353` 恢复（先验证 integrity ok/21 用户/538,915 消息），损坏件移 `.ai/tmp/` ② `node_modules` 陈旧致 build 缺 `@dagrejs/dagre`，`npm install --legacy-peer-deps` 修复 ③ `package-lock.json` 版本 3.4.0→4.1.1（2 行，**未提交**）
+- **待院长裁决（P0 安全/可复现）**：① e2e 硬编码真实管理员密码（`tests/e2e/history.spec.js:12-13`、`fortune.spec.js:13`，已入 git 历史）→ 建议改 `E2E_USER/E2E_PASS` + 轮换密码 ② 裸 `npm install` 必 ERESOLVE，README 安装命令失效 → 建议 `.npmrc` 统一 + deploy.sh 改 `npm ci --legacy-peer-deps`
+- **待院长裁决（P1 线上，需授权动服务器）**：Nginx 未 gzip JS/CSS（主 JS 164KB 裸传）；静态缓存 7d 可改 1y；登录/注册无限流；JWT_SECRET 缺失时回退 `change-me-in-production` 无启动校验；CORS 全开
+- **待院长裁决（P2 卫生）**：4 个死 Vue（GameView 属游戏线封存不动；ProfileView/NdeRebuildingView/NdeSettingsDialog 可清）；`.zcode/skills/*.tmp` 5 个影子目录 + adr-generator 嵌套重复；远端 `feature/*` 2 支已合并（领先 0 提交）；README「game-server 已废弃不启动」与 deploy.sh 仍装/启它矛盾；README 环境变量表 4/13、Node 18+ 实际 24；无 CI/lint
+- **未执行**：P1 需授权；P0/P2 待点头；工作区仅 lock 版本同步 + handoff 本轮改动未提交
+
+## 上一窗口产出摘要（白机 2026-11-04 10:34 ~ 10:51·男德通文档审计收编）
 
 - **审计**：男德通 7 份文档对照 v4.1.1 源码全面审计（过时点均实锤验证），根因=快照型文档未随 v3.7.0/v3.8.0 两波改动脉冲刷新+双权威并存；院长裁决方案 A 收编
 - **收编落地**：技术文档 v2.0（双通道模型配置/视觉三层 fallback/rerank 四常量+bm25+Jaccard/BUG-78·79 入坑表/DEEPSEEK 环境变量/并入全览 SSE 序列与前端要点）；产品全览转历史快照（横幅+九条过时速查）；PRD v2.1；优化方案头部状态闭环；RAG 方案「偶发失败待观察」补 R-055 闭环注；R-056 补 DeepSeek 通道注；**03-男德通/changelog.md 新建**；需求池 R-049 部署状态勘误
